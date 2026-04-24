@@ -12,6 +12,7 @@ export const AuthProvider = ({ children }) => {
             const { data } = await api.get("/auth/me");
             setUser(data);
         } catch (e) {
+            // Anonymous state is expected — don't log as error
             setUser(null);
         } finally {
             setLoading(false);

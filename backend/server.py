@@ -625,6 +625,9 @@ async def fund_milestone(milestone_id: str, user=Depends(current_user)):
     ms = await db.milestones.find_one({"milestone_id": milestone_id}, {"_id": 0})
     if not ms:
         raise HTTPException(status_code=404, detail="Not found")
+    contract = await db.contracts.find_one({"contract_id": ms["contract_id"]}, {"_id": 0})
+    if not contract or contract["owner_user_id"] != user["user_id"]:
+        raise HTTPException(status_code=403, detail="Only the Farm Owner can fund milestones")
     # Mock Razorpay order creation
     order_id = f"order_{uuid.uuid4().hex[:14]}"
     payment_id = f"pay_{uuid.uuid4().hex[:14]}"
@@ -651,6 +654,9 @@ async def approve_milestone(milestone_id: str, user=Depends(current_user)):
     ms = await db.milestones.find_one({"milestone_id": milestone_id}, {"_id": 0})
     if not ms:
         raise HTTPException(status_code=404, detail="Not found")
+    contract = await db.contracts.find_one({"contract_id": ms["contract_id"]}, {"_id": 0})
+    if not contract or user["user_id"] not in (contract["owner_user_id"], contract["partner_user_id"]):
+        raise HTTPException(status_code=403, detail="Forbidden")
     await db.milestones.update_one({"milestone_id": milestone_id}, {"$set": {"status": "approved", "approved_at": iso()}})
     return {"ok": True}
 
@@ -660,8 +666,10 @@ async def release_milestone(milestone_id: str, user=Depends(current_user)):
     ms = await db.milestones.find_one({"milestone_id": milestone_id}, {"_id": 0})
     if not ms:
         raise HTTPException(status_code=404, detail="Not found")
-    await db.milestones.update_one({"milestone_id": milestone_id}, {"$set": {"status": "released", "released_at": iso()}})
     c = await db.contracts.find_one({"contract_id": ms["contract_id"]}, {"_id": 0})
+    if not c or c["owner_user_id"] != user["user_id"]:
+        raise HTTPException(status_code=403, detail="Only the Farm Owner can release payment")
+    await db.milestones.update_one({"milestone_id": milestone_id}, {"$set": {"status": "released", "released_at": iso()}})
     if c:
         await db.payments.insert_one({
             "payment_id": new_id("pmt"), "milestone_id": milestone_id,

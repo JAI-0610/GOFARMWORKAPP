@@ -19,8 +19,9 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
     (r) => r,
     (err) => {
+        // Suppress 401 noise for public pages; callers handle as needed
         if (err?.response?.status === 401) {
-            // Let caller decide on redirect
+            err.isAnonymous = true;
         }
         return Promise.reject(err);
     },
