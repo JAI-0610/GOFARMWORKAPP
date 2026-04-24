@@ -1,0 +1,79 @@
+{
+  "summary": "First iteration. Built pytest suite (45 tests) covering auth, reference data, jobs, proposals, contracts, milestones, payments, chats, reviews, notifications, maps mock, admin & RBAC. Fixed 1 critical signup bug (_id ObjectId leak causing 500). All 45 backend tests pass. Frontend smoke: landing, /auth page, signup -> onboarding navigation verified end-to-end via browser.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "POST /api/auth/signup",
+        "issue": "Returned HTTP 500 due to MongoDB ObjectId (_id) leaking into the response JSON. `insert_one` mutates the dict by adding `_id`, which then fails jsonable_encoder. Fixed by popping `_id` before returning.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "GET /api/categories",
+        "issue": "Schema inconsistency — categories use field `id` while districts/crops/skills/jobs use `<entity>_id`. Frontend that references `category_id` from jobs vs `id` from /categories must map consistently. Recommend renaming seed to `category_id` for consistency."
+      },
+      {
+        "endpoint": "JWT_SECRET (backend/.env)",
+        "issue": "JWT secret is 23 bytes; PyJWT logs InsecureKeyLengthWarning (min recommended 32 bytes for HS256). Non-blocking but should be lengthened for production."
+      },
+      {
+        "endpoint": "POST /api/jobs/{id}/publish",
+        "issue": "Only checks `owner_user_id == user_id`; admin cannot publish on behalf of owner (other endpoints allow admin). Inconsistent RBAC."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {
+        "component": "LanguageSwitcher",
+        "issue": "No `data-testid` attribute on the language switcher button in landing/auth header. Makes language toggle hard to automate.",
+        "selector": "header button with globe icon",
+        "priority": "LOW"
+      }
+    ],
+    "integration_issues": [
+      {
+        "flow": "Landing page on initial unauthenticated load",
+        "issue": "Two 401 errors logged in console from /api/auth/me probe. Expected when no token, but should be silenced / not log as error to keep console clean.",
+        "affected_selectors": []
+      }
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional) Normalize categories schema to use `category_id` instead of `id` across seed + frontend, to match districts/taluks/villages/crops pattern.",
+    "Lengthen JWT_SECRET in backend/.env to >=32 bytes.",
+    "Allow admin to publish/update any job for consistency with other RBAC paths.",
+    "Add data-testid attributes to LanguageSwitcher, primary CTAs (Post Work, Find Work), Auth form fields (signup-email, signup-password, signup-name, signup-submit, login-*) and admin tabs to enable robust E2E tests.",
+    "Silence /api/auth/me 401 console errors for guests (treat 401 as anonymous, no console.error)."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 989 lines — recommend splitting into routers (auth, jobs, proposals, contracts, messages, admin) for maintainability.",
+    "Signup bug (fixed) was caused by returning the inserted doc directly. Apply the same defensive `doc.pop('_id', None)` pattern everywhere OR switch to re-fetching with `{'_id': 0}` projection.",
+    "PATCH /profile/me accepts a raw `dict` (no Pydantic model) — allows arbitrary fields to be persisted. Add a Pydantic model with field whitelist.",
+    "POST /chats accepts raw dict — same issue.",
+    "`approve_milestone` & `release_milestone` do not verify the caller is the contract owner — any authenticated user can approve/release any milestone. RBAC gap.",
+    "`fund_milestone` has no role check either; should ensure caller is the contract's owner_user_id.",
+    "`create_order`, `payment_history` endpoints are trivial and don't validate amount ranges.",
+    "CORS_ORIGINS defaults to `*` with allow_credentials=True — browsers will reject; should be explicit origin list in prod."
+  ],
+  "updated_files": [
+    "/app/backend/server.py (auth_signup: pop _id before returning)",
+    "/app/backend/tests/backend_test.py (new comprehensive pytest suite, 45 tests)"
+  ],
+  "success_rate": {
+    "backend": "100% (45/45)",
+    "frontend": "smoke-only: landing, /auth, signup->onboarding verified OK"
+  },
+  "test_credentials": "Admin: admin@gofarmwork.in / Admin@123 (from /app/memory/test_credentials.md). Test users created per-run with TEST_owner_<hex>@test.com and TEST_partner_<hex>@test.com / Test@1234.",
+  "seed_data_creation": "Each pytest run creates fresh TEST_* users and a TEST job+proposal+contract+milestone+payment+chat+review. No cleanup performed (seed data is disposable).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Backend suite at /app/backend/tests/backend_test.py runs against REACT_APP_BACKEND_URL; all 45 pass after signup fix. Frontend needs deeper E2E: Post Job wizard (4 steps), FindWork list/map filters, Contract/Milestone UI (fund/approve/release buttons), Messages thread UI, Admin dashboard tabs and charts. Add data-testid before scripting. Categories schema uses `id` not `category_id`—handle in selectors/tests.",
+  "rca of the issue": "Critical signup 500: after `await db.users.insert_one(doc)`, Motor's pymongo mutates `doc` in place by setting `doc['_id'] = ObjectId(...)`. The handler then returned a dict-comprehension that only excluded `password_hash`, leaving `_id` as ObjectId — which FastAPI's jsonable_encoder cannot serialize (`'ObjectId' object is not iterable`). Fix: `doc.pop('_id', None)` before constructing the response. Reproduced with `curl -XPOST /api/auth/signup` returning 500 and backend stack trace: `TypeError: 'ObjectId' object is not iterable`. Verified fix by full pytest run (45/45 pass)."
+}

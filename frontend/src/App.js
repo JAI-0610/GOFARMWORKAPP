@@ -1,54 +1,103 @@
-import { useEffect } from "react";
+import React from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { AuthProvider } from "./lib/auth";
+import { I18nProvider } from "./lib/i18n";
+import { Toaster } from "./components/ui/sonner";
+import { ProtectedRoute } from "./components/ProtectedRoute";
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+import Landing from "./pages/Landing";
+import Auth from "./pages/Auth";
+import AuthCallback from "./pages/AuthCallback";
+import Onboarding from "./pages/Onboarding";
+import Dashboard from "./pages/Dashboard";
+import PostJob from "./pages/PostJob";
+import OwnerJobs from "./pages/OwnerJobs";
+import JobDetail from "./pages/JobDetail";
+import FindWork from "./pages/FindWork";
+import PartnerProposals from "./pages/PartnerProposals";
+import Contracts from "./pages/Contracts";
+import Messages from "./pages/Messages";
+import Payments from "./pages/Payments";
+import Profile from "./pages/Profile";
+import Settings from "./pages/Settings";
+import Notifications from "./pages/Notifications";
+import Saved from "./pages/Saved";
+import Admin from "./pages/Admin";
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
+function AppRouter() {
+    const location = useLocation();
+    // CRITICAL: session_id arrives via URL hash after Emergent OAuth.
+    // Handle synchronously before other routes/ProtectedRoute to avoid race.
+    if (location.hash?.includes("session_id=")) return <AuthCallback />;
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
+    return (
+        <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/auth/callback" element={<AuthCallback />} />
 
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
+            <Route path="/onboarding" element={
+                <ProtectedRoute><Onboarding /></ProtectedRoute>
+            } />
+
+            <Route path="/dashboard" element={
+                <ProtectedRoute><Dashboard /></ProtectedRoute>
+            } />
+
+            {/* Farm Owner */}
+            <Route path="/owner/post" element={
+                <ProtectedRoute roles={["farm_owner", "admin"]}><PostJob /></ProtectedRoute>
+            } />
+            <Route path="/owner/jobs" element={
+                <ProtectedRoute roles={["farm_owner", "admin"]}><OwnerJobs /></ProtectedRoute>
+            } />
+            <Route path="/owner/jobs/:jobId" element={
+                <ProtectedRoute><JobDetail mode="owner" /></ProtectedRoute>
+            } />
+
+            {/* Farm Partner */}
+            <Route path="/partner/find" element={
+                <ProtectedRoute><FindWork /></ProtectedRoute>
+            } />
+            <Route path="/partner/jobs/:jobId" element={
+                <ProtectedRoute><JobDetail mode="partner" /></ProtectedRoute>
+            } />
+            <Route path="/partner/proposals" element={
+                <ProtectedRoute roles={["farm_partner", "admin"]}><PartnerProposals /></ProtectedRoute>
+            } />
+
+            {/* Shared */}
+            <Route path="/contracts" element={<ProtectedRoute><Contracts /></ProtectedRoute>} />
+            <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
+            <Route path="/payments" element={<ProtectedRoute><Payments /></ProtectedRoute>} />
+            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+            <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
+            <Route path="/saved" element={<ProtectedRoute><Saved /></ProtectedRoute>} />
+
+            {/* Admin */}
+            <Route path="/admin" element={<ProtectedRoute roles={["admin"]}><Admin /></ProtectedRoute>} />
+            <Route path="/admin/users" element={<ProtectedRoute roles={["admin"]}><Admin /></ProtectedRoute>} />
+            <Route path="/admin/jobs" element={<ProtectedRoute roles={["admin"]}><Admin /></ProtectedRoute>} />
+            <Route path="/admin/analytics" element={<ProtectedRoute roles={["admin"]}><Admin /></ProtectedRoute>} />
+        </Routes>
+    );
+}
 
 function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
-  );
+    return (
+        <div className="App">
+            <BrowserRouter>
+                <I18nProvider>
+                    <AuthProvider>
+                        <AppRouter />
+                        <Toaster position="top-center" richColors />
+                    </AuthProvider>
+                </I18nProvider>
+            </BrowserRouter>
+        </div>
+    );
 }
 
 export default App;
