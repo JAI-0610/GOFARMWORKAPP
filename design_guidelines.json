@@ -1,0 +1,119 @@
+{
+  "theme_archetype": "Archetype 1 (Organic & Earthy) - Light Theme",
+  "design_philosophy": "Premium agri-tech bridging rural trust with modern efficiency. Grounded in organic greens and warm neutrals. Every interaction should feel trustworthy, local, practical, fast, respectful, and professional.",
+  "colors": {
+    "css_variables": {
+      "light": {
+        "--background": "120 20% 98%",
+        "--foreground": "24 10% 10%",
+        "--card": "0 0% 100%",
+        "--card-foreground": "24 10% 10%",
+        "--popover": "0 0% 100%",
+        "--popover-foreground": "24 10% 10%",
+        "--primary": "142 60% 25%",
+        "--primary-foreground": "0 0% 100%",
+        "--secondary": "120 15% 92%",
+        "--secondary-foreground": "142 60% 25%",
+        "--muted": "120 10% 94%",
+        "--muted-foreground": "25 5% 45%",
+        "--accent": "43 90% 50%",
+        "--accent-foreground": "24 10% 10%",
+        "--destructive": "0 84% 60%",
+        "--destructive-foreground": "0 0% 100%",
+        "--border": "120 10% 88%",
+        "--input": "120 10% 88%",
+        "--ring": "142 60% 25%",
+        "--radius": "0.75rem"
+      }
+    },
+    "roles": {
+      "primary": "Deep Agri Green - used for main CTAs, selected states, and brand trust markers.",
+      "secondary": "Soft Sage/Olive - used for supportive backgrounds and tags.",
+      "accent": "Muted Gold/Yellow - used for ratings, warnings, and highlighting premium features.",
+      "background": "Warm off-white (Sage tinted) - avoids the clinical feel of pure white."
+    }
+  },
+  "typography": {
+    "fonts": {
+      "headings": "'Outfit', sans-serif",
+      "body": "'Noto Sans', sans-serif (Critical for English, Kannada, and Hindi support)",
+      "mono": "'JetBrains Mono', monospace"
+    },
+    "scale": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight",
+      "h2": "text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-medium",
+      "h4": "text-lg sm:text-xl font-medium",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm leading-normal text-muted-foreground",
+      "overline": "text-xs font-bold uppercase tracking-[0.15em] text-primary"
+    },
+    "multilingual_rules": {
+      "fallback": "Always ensure Noto Sans is loaded via Google Fonts with weights 400, 500, 600, 700 to support complex Devanagari and Kannada ligatures natively without breaking layout heights."
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous Spacing. Avoid cramped tables. Let the data breathe.",
+    "container": "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+    "grids": {
+      "marketing": "grid-cols-1 md:grid-cols-12 gap-8 to gap-12",
+      "dashboard_bento": "grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6"
+    },
+    "surface_styles": {
+      "cards": "bg-card border border-border/60 shadow-sm rounded-xl overflow-hidden",
+      "glass": "backdrop-blur-xl bg-white/70 border border-white/20 shadow-sm (Used for sticky headers/nav)"
+    }
+  },
+  "motion_and_interactions": {
+    "framer_motion": {
+      "page_transition": { "initial": { "opacity": 0, "y": 10 }, "animate": { "opacity": 1, "y": 0 }, "transition": { "duration": 0.4 } },
+      "list_stagger": { "visible": { "transition": { "staggerChildren": 0.05 } } },
+      "item_fade": { "hidden": { "opacity": 0, "y": 10 }, "visible": { "opacity": 1, "y": 0 } }
+    },
+    "css_transitions": "transition-all duration-200 ease-in-out hover:-translate-y-0.5"
+  },
+  "media_urls": {
+    "logo": {
+      "url": "https://customer-assets.emergentagent.com/job_find-farm-work-now/artifacts/jdxm0j1w_logo.jpeg",
+      "description": "FarmingLife Go Farm Work green badge. Use in Header, Footer, and Auth screens."
+    },
+    "hero_background": {
+      "url": "https://images.pexels.com/photos/19137268/pexels-photo-19137268.jpeg",
+      "description": "Tractor harrowing soil in sunrise. Use for the main landing page hero section."
+    },
+    "feature_1": {
+      "url": "https://images.pexels.com/photos/18620451/pexels-photo-18620451.jpeg",
+      "description": "Elder farmer portrait. Good for trust/testimonial sections."
+    },
+    "feature_2": {
+      "url": "https://images.unsplash.com/photo-1696371269688-99fb137d154f",
+      "description": "Man walking through rice field. Use for 'Farm Partner' persona blocks."
+    },
+    "feature_3": {
+      "url": "https://images.unsplash.com/photo-1627829382469-f4bce7df99ba",
+      "description": "Happy farmer portrait. Use for community/success stories."
+    }
+  },
+  "components": {
+    "buttons": "Shadcn Button. Override radius to `rounded-full` for primary actions (approachable, premium) and `rounded-lg` for secondary. Use clear `hover:bg-primary/90` states.",
+    "inputs": "Shadcn Input. `h-12` for better touch targets on mobile (crucial for field workers). `rounded-lg`.",
+    "badges": "Shadcn Badge. Soft colored variants (e.g., `bg-green-100 text-green-800`) to represent Job Status, Language Tags, or Skill matches.",
+    "dialogs": "Use for Job Posting Wizard, Proposal Submission, and Reviews. Ensure they are fully responsive and scrollable.",
+    "tabs": "Shadcn Tabs. Use extensively in Dashboards (e.g., Active Jobs vs Past Jobs) and Job Discovery (List vs Map view)."
+  },
+  "module_guidelines": {
+    "landing_page": "Premium agri-tech feel. Sticky glass header. Hero section with `hero_background` image overlaid with `bg-black/40` or gradient to transparent for text legibility. Features section using Bento Grid (Tetris Mode) highlighting speed, trust, and local reach.",
+    "auth_and_onboarding": "Combined login. After auth, force a clean split path: 'I want to hire' (Farm Owner) vs 'I want to work' (Farm Partner). Multi-step onboarding collecting location (Karnataka district), language pref, and skills.",
+    "dashboards": "Control Room Grid. Farm Owner sees: Active Job cards, Applicant avatars, Wallet balance (Razorpay mock). Farm Partner sees: Suggested Jobs based on location, Trust Score badge, Earnings graph (Recharts).",
+    "job_discovery": "Split layout on desktop: Left panel scrollable job list, Right panel sticky Google Maps (mock UI with markers). Toggle on mobile. Jobs show clear pay rates, distance, and duration.",
+    "job_posting_wizard": "Clean multi-step form inside a Max-w-2xl container. Step 1: Job Type (Labor, Machine). Step 2: Details & Dates. Step 3: Location & Payment. Step 4: Review."
+  },
+  "instructions_to_main_agent": [
+    "Load 'Outfit' and 'Noto Sans' from Google Fonts in index.html.",
+    "Implement Shadcn UI using the custom css_variables provided above.",
+    "Always apply data-testid to interactive elements (e.g., data-testid='job-apply-button').",
+    "Ensure strict mobile-first design; use 48px min-height for touch targets (buttons/inputs).",
+    "Never use placeholder image domains; strictly use the urls from media_urls.",
+    "Do NOT use 'Freelancer' or 'Client' anywhere in code or UI. Strictly use 'Farm Owner' and 'Farm Partner'."
+  ]
+}
