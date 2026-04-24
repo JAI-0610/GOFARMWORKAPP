@@ -12,14 +12,9 @@ export const Logo = ({ size = 36, withText = true, className = "" }) => (
             style={{ width: size, height: size }}
         />
         {withText && (
-            <div className="flex flex-col leading-tight">
-                <span className="font-semibold text-[15px] tracking-tight text-foreground">
-                    Go Farm Work
-                </span>
-                <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                    Karnataka
-                </span>
-            </div>
+            <span className="font-semibold text-[15px] tracking-tight text-foreground">
+                Go Farm Work
+            </span>
         )}
     </div>
 );
