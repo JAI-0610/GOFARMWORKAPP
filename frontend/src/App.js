@@ -24,6 +24,10 @@ import Settings from "./pages/Settings";
 import Notifications from "./pages/Notifications";
 import Saved from "./pages/Saved";
 import Admin from "./pages/Admin";
+import Talent from "./pages/Talent";
+import TalentDetail from "./pages/TalentDetail";
+import HireMe from "./pages/HireMe";
+import ChatbotWidget from "./components/ChatbotWidget";
 
 function AppRouter() {
     const location = useLocation();
@@ -76,6 +80,11 @@ function AppRouter() {
             <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
             <Route path="/saved" element={<ProtectedRoute><Saved /></ProtectedRoute>} />
 
+            {/* Talent marketplace */}
+            <Route path="/talent" element={<ProtectedRoute><Talent /></ProtectedRoute>} />
+            <Route path="/talent/:workerId" element={<ProtectedRoute><TalentDetail /></ProtectedRoute>} />
+            <Route path="/partner/hire-me" element={<ProtectedRoute roles={["farm_partner", "admin"]}><HireMe /></ProtectedRoute>} />
+
             {/* Admin */}
             <Route path="/admin" element={<ProtectedRoute roles={["admin"]}><Admin /></ProtectedRoute>} />
             <Route path="/admin/users" element={<ProtectedRoute roles={["admin"]}><Admin /></ProtectedRoute>} />
@@ -92,6 +101,7 @@ function App() {
                 <I18nProvider>
                     <AuthProvider>
                         <AppRouter />
+                        <ChatbotWidget />
                         <Toaster position="top-center" richColors />
                     </AuthProvider>
                 </I18nProvider>

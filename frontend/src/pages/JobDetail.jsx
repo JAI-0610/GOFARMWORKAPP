@@ -59,8 +59,34 @@ export default function JobDetail({ mode }) {
     };
 
     const accept = async (pid) => {
-        try { await api.post(`/proposals/${pid}/accept`); toast.success("Proposal accepted. Contract created."); load(); }
-        catch (e) { toast.error("Failed"); }
+        try {
+            await api.post(`/proposals/${pid}/accept`);
+            toast.success("Proposal accepted. Contract created.");
+            load();
+        } catch (e) {
+            if (e?.response?.status === 402) {
+                // Cash mode booking fee required
+                setPendingAcceptId(pid);
+                setBookingFeeOpen(true);
+            } else {
+                toast.error(e?.response?.data?.detail || "Failed");
+            }
+        }
+    };
+
+    const payBookingFeeAndAccept = async () => {
+        setPaying(true);
+        try {
+            await api.post(`/jobs/${jobId}/pay-booking-fee`);
+            toast.success("₹400 booking fee paid (mock Razorpay)");
+            await api.post(`/proposals/${pendingAcceptId}/accept`);
+            toast.success("Hire confirmed. Contract created.");
+            setBookingFeeOpen(false);
+            setPendingAcceptId(null);
+            load();
+        } catch (e) {
+            toast.error(e?.response?.data?.detail || "Payment failed");
+        } finally { setPaying(false); }
     };
     const reject = async (pid) => {
         try { await api.post(`/proposals/${pid}/reject`); toast.success("Proposal rejected"); load(); }
@@ -96,6 +122,7 @@ export default function JobDetail({ mode }) {
                                 </div>
                             </div>
                             {job.urgency === "urgent" && <Badge className="bg-accent text-accent-foreground">Urgent</Badge>}
+                            {job.payment_mode === "cash" && <Badge variant="outline" className="border-amber-500/40 text-amber-700 bg-amber-50">Cash mode · Offline pay</Badge>}
                         </div>
                         <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
                             <Info icon={IndianRupee} label="Budget" value={`₹${job.budget_min || 0} – ₹${job.budget_max || 0}`} />
@@ -200,9 +227,16 @@ export default function JobDetail({ mode }) {
                                         <Label>Bid amount (₹)</Label>
                                         <Input type="number" value={bid} onChange={e => setBid(e.target.value)} placeholder="e.g. 1500" className="h-12" data-testid="bid-input" />
                                     </div>
+                                    {Number(bid) > 0 && (
+                                        <div className="p-4 rounded-xl bg-secondary/60 border border-border/40 text-sm space-y-1.5" data-testid="fee-preview">
+                                            <div className="flex justify-between"><span className="text-muted-foreground">Your bid</span><span className="font-medium">₹{Number(bid).toLocaleString()}</span></div>
+                                            <div className="flex justify-between"><span className="text-muted-foreground">Platform fee (5%)</span><span className="font-medium text-destructive">– ₹{feeCalc.fee_amount}</span></div>
+                                            <div className="flex justify-between pt-1.5 border-t border-border/40 mt-1.5"><span className="font-semibold">You receive</span><span className="font-bold text-primary">₹{feeCalc.worker_net_amount}</span></div>
+                                        </div>
+                                    )}
                                     <div>
                                         <Label>Message</Label>
-                                        <Textarea value={message} onChange={e => setMessage(e.target.value)} rows={5} placeholder="Why you're the right fit..." data-testid="proposal-msg" />
+                                        <Textarea value={message} onChange={e => setMessage(e.target.value)} rows={4} placeholder="Why you're the right fit..." data-testid="proposal-msg" />
                                     </div>
                                 </div>
                                 <DialogFooter>
@@ -219,6 +253,34 @@ export default function JobDetail({ mode }) {
                     </Button>
                 </div>
             </div>
+
+            {/* Cash mode booking fee dialog */}
+            <Dialog open={bookingFeeOpen} onOpenChange={setBookingFeeOpen}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Confirm hire — pay ₹400 booking fee</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-3 text-sm">
+                        <p>
+                            This is a <strong>cash-mode job</strong> — the salary will be paid offline directly to the worker.
+                        </p>
+                        <p>
+                            To officially confirm this hire and unlock the worker&apos;s contact, Go Farm Work requires a one-time
+                            <strong> ₹400 platform booking fee</strong>. This is a separate payment from the worker&apos;s wages.
+                        </p>
+                        <div className="p-3 rounded-lg bg-secondary/60 border border-border/40">
+                            <div className="flex justify-between"><span className="text-muted-foreground">Booking fee</span><span className="font-semibold">₹400</span></div>
+                            <div className="flex justify-between mt-1"><span className="text-muted-foreground">Worker salary (cash, offline)</span><span className="font-semibold">As agreed</span></div>
+                        </div>
+                    </div>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setBookingFeeOpen(false)}>Cancel</Button>
+                        <Button onClick={payBookingFeeAndAccept} disabled={paying} data-testid="pay-booking-fee">
+                            {paying ? "Processing..." : "Pay ₹400 via Razorpay"}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </Layout>
     );
 }

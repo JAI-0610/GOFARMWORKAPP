@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Sheet, SheetContent, SheetTrigger } from "./ui/sheet";
 import {
     LayoutDashboard, Briefcase, Search, FileText, FolderKanban, MessageSquare,
-    Wallet, Bookmark, Bell, Settings, LogOut, User, ShieldCheck, BarChart3, Menu,
+    Wallet, Bookmark, Bell, Settings, LogOut, User, ShieldCheck, BarChart3, Menu, Sparkles,
 } from "lucide-react";
 
 const NAV = {
@@ -21,6 +21,7 @@ const NAV = {
         { to: "/dashboard", label: "dashboard", icon: LayoutDashboard },
         { to: "/owner/post", label: "post_work", icon: Briefcase },
         { to: "/owner/jobs", label: "my_jobs", icon: FolderKanban },
+        { to: "/talent", label: "find_talent", icon: User },
         { to: "/contracts", label: "contracts", icon: FileText },
         { to: "/messages", label: "messages", icon: MessageSquare },
         { to: "/payments", label: "payments", icon: Wallet },
@@ -30,6 +31,7 @@ const NAV = {
         { to: "/dashboard", label: "dashboard", icon: LayoutDashboard },
         { to: "/partner/find", label: "find_work", icon: Search },
         { to: "/partner/proposals", label: "proposals", icon: FileText },
+        { to: "/partner/hire-me", label: "hire_me", icon: Sparkles },
         { to: "/contracts", label: "contracts", icon: FolderKanban },
         { to: "/messages", label: "messages", icon: MessageSquare },
         { to: "/payments", label: "payments", icon: Wallet },

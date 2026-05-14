@@ -26,6 +26,7 @@ export default function PostJob() {
         title: "", description: "", category_id: "",
         crop_type: "", work_type: "", land_size: "",
         budget_type: "fixed", budget_min: "", budget_max: "",
+        payment_mode: "online",
         urgency: "normal", start_date: "", end_date: "",
         district: "", taluk: "", village: "",
         workers_needed: 1, status: "published",
@@ -239,6 +240,27 @@ export default function PostJob() {
                                     <Input type="number" className="h-12" value={form.budget_max} onChange={e => update({ budget_max: e.target.value })} data-testid="post-bmax" />
                                 </F>
                             </div>
+
+                            <F label="How will you pay the worker?">
+                                <div className="grid grid-cols-2 gap-3">
+                                    {[
+                                        { k: "online", t: "Pay online (via app)", d: "Funds held in escrow, released after approval. 5% platform fee on bid." },
+                                        { k: "cash", t: "Pay in cash (offline)", d: "₹400 booking fee charged on hire. You hand over the salary directly to the worker." },
+                                    ].map(opt => (
+                                        <button
+                                            key={opt.k} type="button"
+                                            onClick={() => update({ payment_mode: opt.k })}
+                                            className={`text-left p-4 rounded-xl border-2 transition-all ${
+                                                form.payment_mode === opt.k ? "border-primary bg-primary/5" : "border-border hover:border-primary/40"
+                                            }`}
+                                            data-testid={`post-pmode-${opt.k}`}
+                                        >
+                                            <div className="font-semibold text-sm">{opt.t}</div>
+                                            <div className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{opt.d}</div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </F>
 
                             <Card className="p-5 border-border/60 bg-secondary/40">
                                 <h3 className="font-semibold flex items-center gap-2"><FileText className="h-4 w-4 text-primary" /> Review</h3>

@@ -21,6 +21,7 @@ from auth import (
     exchange_emergent_session, get_current_user, new_user_id, new_id,
 )
 from seed import seed_database
+from v2_routes import make_v2_router
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
@@ -319,6 +320,9 @@ async def create_job(body: JobCreate, user=Depends(current_user)):
     doc.update({
         "job_id": job_id,
         "owner_user_id": user["user_id"],
+        "workers_filled": 0,
+        "cash_booking_fee_status": "pending" if doc.get("payment_mode") == "cash" else "not_required",
+        "cash_booking_fee_amount": 400.0 if doc.get("payment_mode") == "cash" else 0,
         "created_at": iso(),
         "updated_at": iso(),
     })
@@ -973,6 +977,7 @@ async def health():
 
 # Register
 app.include_router(api)
+app.include_router(make_v2_router(db))
 
 app.add_middleware(
     CORSMiddleware,

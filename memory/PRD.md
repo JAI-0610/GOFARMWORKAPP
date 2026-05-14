@@ -1,82 +1,104 @@
 # Go Farm Work — Product Requirement Document (PRD)
 
 ## Original Problem Statement
-Build **Go Farm Work** — a production-grade, publicly deployable agri-work marketplace platform for Karnataka, India. Premium responsive web app connecting **Farm Owners** (hirers) with **Farm Partners** (workers) for agricultural jobs, labor, machinery work, field services, and seasonal contracts. Multilingual (English, Kannada, Hindi), location-aware (Karnataka districts/taluks/villages), integrations for Razorpay payments and Google Maps.
+Build **Go Farm Work** — production-grade agri-work marketplace for Karnataka, India. Farm Owners (hirers) ↔ Farm Partners (workers). Multilingual EN/KN/HI. Razorpay + Google Maps integrations. Premium UX, rural-friendly.
 
-## Stack (adapted to Emergent environment)
-- **Frontend:** React 19 + Tailwind CSS + shadcn/ui + Framer Motion + Recharts
-- **Backend:** FastAPI + Motor (async MongoDB)
-- **DB:** MongoDB (`test_database`)
-- **Auth:** Emergent Google Auth (session-cookie) + Email/Password JWT (bcrypt)
-- **i18n:** Custom JSON-based provider (`/src/locales/{en,kn,hi}.json`)
-- **Payments/Maps:** Mock UI (keys placeholders in backend/.env: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `GOOGLE_MAPS_API_KEY`)
+## Stack
+- **Frontend:** React 19 + Tailwind + shadcn/ui + Framer Motion + Recharts
+- **Backend:** FastAPI + Motor (MongoDB)
+- **Auth:** Emergent Google Auth + Email/Password JWT (bcrypt)
+- **i18n:** JSON provider (EN/KN/HI)
+- **Payments/Maps:** Mock UI — keys in `backend/.env` and `frontend/.env`
 
 ## User Personas
-1. **Farm Owner** — posts work, reviews proposals, hires, funds milestones
-2. **Farm Partner** — browses jobs, submits proposals, completes work, gets paid
-3. **Admin** — moderation, verification, disputes, analytics
+- Farm Owner — posts work, reviews proposals, hires, funds milestones
+- Farm Partner — browses jobs, submits proposals, builds Hire-Me profile, completes work
+- Admin — moderation, verification, analytics
 
-## What's Been Implemented (v1 — Feb 2026)
-### Backend (`/app/backend/server.py`, `auth.py`, `seed.py`)
-- Auth: `/api/auth/{signup,login,me,logout,google/session,role,onboarding}`
-- Profile: `/api/profile/{me,me patch,:id}`
-- Locations: districts, taluks, villages (Karnataka seeded)
-- Reference data: categories, crops, skills
-- Jobs: CRUD, `/jobs/mine`, `/jobs/recommended`, `/jobs/nearby`, save toggle
-- Proposals: submit, list, accept, reject, withdraw → creates contract on accept
-- Contracts: list, detail with milestones
-- Milestones: add, fund (mock Razorpay), approve, release
-- Payments: create-order (mock), history
-- Messages: threads + messages
-- Reviews: create + list
-- Notifications: list, mark read
-- Support tickets, maps autocomplete + nearby (mock)
-- Admin: overview, users, jobs, payments, analytics
+---
 
-### Frontend
-- Landing page (hero, how-it-works, role split, categories, testimonials, FAQ, CTA)
-- Combined Auth (login/signup tabs + Google OAuth + language switcher)
-- Auth callback (processes Emergent `session_id` hash)
-- Onboarding (role pick → location → role-specific details)
-- Dashboards (Farm Owner, Farm Partner) with KPIs, charts (Recharts), job lists
-- Post Work wizard (4-step: category → details → location → payment)
-- My Jobs (owner), Job Detail (owner + partner views with proposals)
-- Find Work (list + mock map views, filters)
-- Partner Proposals, Contracts + Milestones (mock Razorpay), Messages
-- Payments history, Profile, Settings (role switch, language), Notifications, Saved
-- Admin dashboard (KPIs, category bar, district pie, users/jobs/payments tabs)
-- Multilingual (EN/KN/HI) with Noto Sans Kannada/Devanagari fonts
-- Design system: deep agri-green primary, sage, warm neutrals, muted gold accent
-- Responsive with sidebar + mobile sheet nav
+## v1 — Initial MVP (Feb 2026)
+- Combined auth (Google + Email/Password), 3-step onboarding
+- Karnataka geography seeded (10 districts, taluks, villages)
+- Job CRUD, list/map find, proposals, contracts, milestones (mock Razorpay), messages, notifications
+- Owner / Partner / Admin dashboards with Recharts
+- Multilingual EN/KN/HI
+- Premium landing page (deep-green design system)
 
-### Seed Data
-- 10 Karnataka districts with taluks and villages
-- 29 job categories, 28 crops, 19 skills
-- Seeded admin account: `admin@gofarmwork.in` / `Admin@123`
+## v1.5 — Landing redesign (Apr 2026)
+- Reworked landing per video reference: orange Find Work CTA, partner badges, stats cards, 6 farming categories, 4-step process, 3-tier pricing (Basic ₹0 / Pro ₹499 / Business ₹1,499), founder testimonial (Sheshadri V Naidu), dark-green footer
+- Logo: removed "Karnataka" subtext — clean "Go Farm Work" wordmark
 
-## Where to add real integration keys
-- **Razorpay:** `backend/.env` → `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` + frontend publishable key in `frontend/.env` as `REACT_APP_RAZORPAY_KEY_ID`
-- **Google Maps:** add `REACT_APP_GOOGLE_MAPS_KEY` in `frontend/.env` and replace `MockMap` in `FindWork.jsx` with `@react-google-maps/api`
-- **SMS (future):** add Twilio/MSG91 creds in `backend/.env`
+## v2 — Marketplace depth (May 2026) ← current
+### New backend (`/app/backend/v2_routes.py`)
+- `POST /api/proposals/calculate-fee` — 5% platform fee calculator (returns bid, fee, net)
+- Proposal fee snapshots (`fee_amount_snapshot`, `worker_net_amount_snapshot`) stored on submit
+- `POST /api/proposals/{id}/counter` + `accept-counter` — negotiation engine
+- `POST /api/jobs/{id}/pay-booking-fee` — **₹400 cash-mode booking fee** (mock Razorpay), creates platform ledger entry
+- `accept_proposal` enforces 402 if cash mode and booking fee unpaid
+- `workers_filled` tracking with auto-status (`partially_filled` → `in_progress` when fully filled)
+- Worker service profiles (Talent / "Hire Me"): `GET /api/workers`, `GET /api/workers/{id}`, `POST /api/workers/profile`, `/save`, `/invite`
+- Wallet ledger: `GET /api/wallet`, `/wallet/ledger`, `POST /api/wallet/withdraw`
+- Truthful chatbot FAQ: `GET /api/chatbot/faq`, `POST /api/chatbot/message` (keyword-router, NOT generative AI)
+
+### New frontend
+- `/talent` — Talent Marketplace browse page with filters (specialty, district, availability)
+- `/talent/:id` — Worker public profile with badges, reviews, fare range, Invite-to-Job & Message buttons
+- `/partner/hire-me` — Worker self-listing editor (skills, fare, radius, equipment, languages, visibility)
+- Global **ChatbotWidget** floating bubble (bottom-right) — truthful FAQ-based helper
+- **JobDetail** updated:
+  - Live 5% fee preview in proposal dialog with net pay
+  - Cash-mode badge + ₹400 booking fee modal on accept
+  - Owner pays via mock Razorpay → hire confirmed
+- **PostJob** wizard: payment_mode toggle (online vs cash) with clear disclosure of fees
+- **Navigation:** "Find Talent" added to Farm Owner nav, "Hire Me" added to Farm Partner nav
+- Translation keys added for all new nav items (EN/KN/HI)
+
+### Truthful product behaviour (per spec)
+- Chatbot reply UI explicitly says "Powered by our FAQ knowledge base · not a generative AI"
+- WhatsApp integration is described in FAQ as **roadmap — not live**
+- Live location/SMS OTP are described accurately, not falsely claimed
+- Booking fee disclosure clearly separates the ₹400 platform fee from the offline cash salary
+
+### MOCKED integrations (need real keys to activate)
+- **Razorpay** — order_id/payment_id are mock; replace handler in `JobDetail.jsx` / `Contracts.jsx` with Razorpay Checkout. Set `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET` in `backend/.env`.
+- **Google Maps** — `FindWork.jsx` uses a CSS pin-grid mock. Set `REACT_APP_GOOGLE_MAPS_KEY` in `frontend/.env` and replace `MockMap` with `@react-google-maps/api`.
+- **WhatsApp Business API** — not implemented (called out truthfully in chatbot FAQ).
+- **SMS OTP** — not implemented (email/password + Google cover both signup paths).
+
+---
 
 ## Prioritized Backlog
-### P0 (post-v1 polish)
-- Replace mock map with real Google Maps when key is provided
-- Real Razorpay order creation + webhook verification on milestone fund
-- Mobile OTP (when SMS provider credentials provided)
-- Full admin verifications + disputes workflow UI
+
+### P0 — Truthful production hardening
+- Step-up auth on `/wallet/withdraw` (require re-entered password or fresh OTP)
+- Idempotency keys on `/payments/create-order` and `/pay-booking-fee`
+- Job status timeline + audit log
+- Geography import script (full Karnataka, not just 10 districts)
+- Real Razorpay Checkout + webhook verification
+- Real Google Maps + autocomplete + field-pin in PostJob
+- Mobile SMS OTP via MSG91/Twilio
 
 ### P1
-- In-app push/email notifications
-- Voice-note upload for rural users
-- PWA install + offline job cache
-- Geo-tagged check-ins for on-site work
+- WhatsApp Business API: template-driven post & apply flows
+- Live field location sessions (foreground-only) with start/stop UI
+- Voice-note attachments in proposals + chat
+- Counter-offer UI on JobDetail
+- Wallet ledger detail screen (replaces simple history)
+- Multi-worker shortlist + side-by-side comparison
+- Admin: geography quality dashboard, dispute panel, WhatsApp event monitor
 
 ### P2
-- WhatsApp notifications, agri advisory content, equipment rental submodule
-- Analytics for Farm Partners (earnings forecast)
+- One-tap rehire / favourite crew pools
+- Smart pricing benchmarks per district/category (real data)
+- District demand heatmaps
+- Service packages for workers
+- Push notifications + PWA install
+
+---
 
 ## Next Action Items
-- Validate end-to-end flow with testing_agent_v3
-- Plug in real Razorpay + Google Maps keys
-- Seed 50–100 demo jobs per district for richer map/list experience
+- Replace mocked integrations as keys arrive
+- Seed 50–100 demo jobs/workers per district for richer Talent + map discovery
+- User testing in 2–3 Karnataka villages for low-bandwidth UX
+- Run testing_agent_v3 to validate v2 endpoints end-to-end

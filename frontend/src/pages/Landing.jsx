@@ -560,15 +560,7 @@ export default function Landing() {
                 </div>
             </footer>
 
-            {/* ========== SUPPORT CHAT BUBBLE ========== */}
-            <button
-                className="fixed bottom-5 right-5 md:bottom-6 md:right-6 h-14 w-14 rounded-full brand-gradient text-white shadow-xl hover:scale-105 transition-transform z-40 flex items-center justify-center"
-                onClick={() => navigate("/auth?mode=signup")}
-                aria-label="Support chat"
-                data-testid="support-chat-bubble"
-            >
-                <MessageCircle className="h-6 w-6" />
-            </button>
+            {/* ========== SUPPORT CHAT BUBBLE handled by global ChatbotWidget ========== */}
         </div>
     );
 }
